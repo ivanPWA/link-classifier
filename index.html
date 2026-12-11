@@ -42,6 +42,7 @@
   --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04);
   --switch-off:#E5E5EA;
   --switch-on:#34C759;
+  --tabbar-bg:rgba(249,249,249,.86);
 }
 @media(prefers-color-scheme:dark){
   :root{
@@ -77,6 +78,7 @@
     --shadow:none;
     --switch-off:rgba(118,118,128,.34);
     --switch-on:#30D158;
+    --tabbar-bg:rgba(22,22,22,.86);
   }
 }
 *{box-sizing:border-box}
@@ -102,7 +104,7 @@ header p{margin:6px 0 0;font-size:15px;color:var(--muted);line-height:1.45}
 main{
   max-width:760px;
   margin:0 auto;
-  padding:12px calc(16px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  padding:12px calc(16px + env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
 section{
   background:var(--card);
@@ -298,7 +300,7 @@ a.btn:active{opacity:.72;transform:scale(.99)}
 .small{font-size:14px;color:var(--muted);line-height:1.5}
 .form-grid{display:grid;gap:2px 16px}
 .field{min-width:0}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;top:0;z-index:6;background:var(--tabbar-bg);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);margin:0 -16px;padding:12px 16px;border-bottom:.5px solid var(--separator)}
 .filters>*{min-width:0}
 .filters .wide{grid-column:1/-1}
 #list{display:grid;gap:12px}
@@ -404,8 +406,9 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   header .wrap{max-width:1240px}
   header h1{font-size:34px}
   header p{font-size:15px}
-  main{max-width:1240px;padding:16px 24px calc(72px + env(safe-area-inset-bottom))}
+  main{max-width:1240px;padding:16px 24px calc(112px + env(safe-area-inset-bottom))}
   section{padding:24px;margin-bottom:18px;border-radius:16px}
+  .filters{margin:0 -24px;padding:12px 24px}
   .row>*{flex:0 1 auto;min-width:200px}
   .row>input,.row>select{flex:1 1 260px;min-width:0}
   .row .shrink{flex:0 1 auto;min-width:0}
@@ -416,6 +419,31 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   #list{grid-template-columns:repeat(3,1fr)}
   #placeList{grid-template-columns:repeat(3,1fr)}
 }
+[hidden]{display:none!important}
+#tabBar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--tabbar-bg);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border-top:.5px solid var(--separator);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tab-btn{background:none;color:var(--muted);border-radius:0;min-height:56px;padding:7px 4px 5px;flex-direction:column;gap:2px;font-size:11px;font-weight:500;line-height:1.2}
+.tab-btn svg{width:25px;height:25px;display:block}
+.tab-btn.active{color:var(--accent)}
+.tab-btn:active{opacity:.6;transform:none}
+@media(hover:hover){.tab-btn:hover{filter:none;background:none}}
+#toTop{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));z-index:19;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:var(--tabbar-bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--accent);border:.5px solid var(--separator);box-shadow:var(--shadow);display:none}
+#toTop.show{display:inline-flex}
+#toTop svg{width:22px;height:22px}
+button.badge.cat-badge{display:inline-flex;align-items:center;gap:3px;min-height:36px;padding:7px 12px;font-size:13px;cursor:pointer}
+button.badge.cat-badge svg{width:13px;height:13px;flex:0 0 auto}
+.picker-list{display:grid;gap:0;background:var(--bg);border:.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.picker-row{background:none;color:var(--text);border-radius:0;justify-content:space-between;text-align:left;font-weight:400;border-bottom:.5px solid var(--separator);min-height:50px;padding:13px 16px}
+.picker-row:last-child{border-bottom:0}
+.picker-row .check{color:var(--accent);font-weight:700;font-size:18px;line-height:1}
+.picker-row.add-new{color:var(--accent-text);font-weight:600;justify-content:flex-start}
+@media(hover:hover){.picker-row:hover{filter:none;background:var(--fill)}}
+.picker-error{display:none;color:var(--error-text);font-size:14px;margin:0 0 12px;line-height:1.5}
+.custom-cat-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--separator)}
+.custom-cat-row:last-child{border-bottom:0}
+.custom-cat-row .name{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.custom-cat-row .count{color:var(--muted);font-size:14px;white-space:nowrap}
+.custom-cat-row button{flex:0 0 auto}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
 }
@@ -426,6 +454,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 <main>
 <div id="status" role="status"></div>
 
+<div class="tab-panel" id="panel-collection">
 <section>
 <h2>新增連結</h2>
 <label for="pasteBox">貼上一個或多個連結（可含 FB／IG 影片、一般網頁、分享文字）</label>
@@ -457,6 +486,31 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 </section>
 
 <section>
+<h2>收藏</h2>
+<div class="filters">
+<input id="searchBox" class="wide" type="search" aria-label="搜尋收藏" placeholder="搜尋標題、備註、標籤、地址…">
+<select id="typeFilter" aria-label="類型篩選"><option value="">全部類型</option><option value="link">連結</option><option value="photo">照片</option><option value="note">筆記</option><option value="deleted">已刪除</option></select>
+<select id="catFilter" aria-label="分類篩選"><option value="">全部分類</option></select>
+</div>
+<p id="countText" class="small"></p>
+<div id="list"></div>
+</section>
+
+</div>
+
+<div class="tab-panel" id="panel-map" hidden>
+<section>
+<h2>地圖</h2>
+<div id="map"></div>
+<p id="mapHint" class="small">有座標的項目會顯示在地圖上；只有地址、沒有座標的項目列在下方，可點開 Google 地圖搜尋。座標只來自連結本身、結構化資料或照片 EXIF，不會猜位置。</p>
+<div id="placeList"></div>
+<div class="row" style="margin-top:9px"><button id="mapCsvBtn" class="secondary">下載地圖 CSV（匯入 Google 我的地圖）</button></div>
+</section>
+
+</div>
+
+<div class="tab-panel" id="panel-settings" hidden>
+<section>
 <h2>分類方式</h2>
 <div class="radio" id="modeRadios">
 <label><input type="radio" name="mode" value="topic"><b>主題優先（預設）</b><br><span class="small">運動／AI／知識・學習即使有地址也留在主題；只有美食／旅遊自動上地圖。</span></label>
@@ -469,22 +523,14 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 </section>
 
 <section>
-<h2>地圖</h2>
-<div id="map"></div>
-<p id="mapHint" class="small">有座標的項目會顯示在地圖上；只有地址、沒有座標的項目列在下方，可點開 Google 地圖搜尋。座標只來自連結本身、結構化資料或照片 EXIF，不會猜位置。</p>
-<div id="placeList"></div>
-<div class="row" style="margin-top:9px"><button id="mapCsvBtn" class="secondary">下載地圖 CSV（匯入 Google 我的地圖）</button></div>
-</section>
-
-<section>
-<h2>收藏</h2>
-<div class="filters">
-<input id="searchBox" class="wide" type="search" aria-label="搜尋收藏" placeholder="搜尋標題、備註、標籤、地址…">
-<select id="typeFilter" aria-label="類型篩選"><option value="">全部類型</option><option value="link">連結</option><option value="photo">照片</option><option value="note">筆記</option><option value="deleted">已刪除</option></select>
-<select id="catFilter" aria-label="分類篩選"><option value="">全部分類</option></select>
+<h2>自訂分類</h2>
+<p class="small">新增自己的分類，之後在篩選、手動新增、編輯和卡片標籤快速切換都能選。刪除自訂分類時，該分類的收藏會移到「其他」。重新分類全部連結會依本機規則覆蓋手動分類（含自訂分類）。</p>
+<div id="customCatList"></div>
+<label for="newCatName">新分類名稱</label>
+<div class="row">
+<input id="newCatName" placeholder="例如：待看清單">
+<button id="addCatBtn" class="secondary shrink">新增分類</button>
 </div>
-<p id="countText" class="small"></p>
-<div id="list"></div>
 </section>
 
 <section>
@@ -499,6 +545,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 <details class="changelog">
 <summary>更新紀錄</summary>
 <div class="changelog-list">
+<article><h3>1.5.1</h3><p>換新圖示：系統藍漸層底、白鏈結圖案，取代原本的墨綠色圖示。</p></article>
+<article><h3>1.5.0</h3><p>底部三分頁（收藏／地圖／設定），設定不再佔首屏；可新增自訂分類；點卡片分類標籤快速切換分類；搜尋與篩選列固定在頂部，收藏多也不用滑很久。</p></article>
 <article><h3>1.4.0</h3><p>介面參照 Apple 設計規範改版（配色、字體、卡片與按鈕）；第三方預覽服務（Microlink）補標題／說明／預覽圖，可在設定關閉。</p></article>
 <article><h3>1.3.0</h3><p>預覽圖補強——YouTube／Vimeo 標題與縮圖、網頁預覽圖；抓不到標題時顯示「Facebook 連結」類名稱並提示編輯。</p></article>
 <article><h3>1.2.0</h3><p>備份合併匯入，手機與電腦可同步；刪除改為標記同步，可還原／徹底刪除。</p></article>
@@ -507,6 +555,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 </div>
 </details>
 </section>
+</div>
 </main>
 
 <dialog id="editDialog">
@@ -667,13 +716,15 @@ function parseShareParams(search){
 }
 // CLASSIFY_END
 
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.1";
 const $ = id => document.getElementById(id);
 $("appVersion").textContent = APP_VERSION;
 let items = [];
-let settings = {mode:"topic", previewProxy:true};
+let settings = {mode:"topic", previewProxy:true, customCategories:[]};
 let editingId = null;
-let mapObj = null, mapMarkers = [];
+let mapObj = null, mapMarkers = [], lastMapBounds = [];
+let activeTab = "collection";
+let pickerItemId = null;
 
 function showStatus(msg, isError){
   const el = $("status");
@@ -686,6 +737,100 @@ function showStatus(msg, isError){
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,9); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- custom categories ---------- */
+// CUSTOMCAT_START
+function sanitizeCustomCategories(arr){
+  if(!Array.isArray(arr)) return [];
+  const seen=new Set(), out=[];
+  for(const c of arr){
+    if(c && typeof c.id==="string" && c.id.startsWith("custom-") && typeof c.name==="string" && c.name.trim() && !seen.has(c.id)){
+      seen.add(c.id); out.push({id:c.id,name:c.name.trim()});
+    }
+  }
+  return out;
+}
+function customCategories(){ return Array.isArray(settings.customCategories)?settings.customCategories:[]; }
+function allCategories(){
+  const out=Object.assign({},CATEGORIES);
+  for(const c of customCategories()) out[c.id]=c.name;
+  return out;
+}
+function categoryName(id){
+  const all=allCategories();
+  if(all[id]) return all[id];
+  if(typeof id==="string" && id.startsWith("custom-")) return "自訂分類";
+  return id||"其他";
+}
+function validateCustomName(name){
+  name=String(name||"").trim();
+  if(!name) return {ok:false,error:"請輸入分類名稱。"};
+  if(Object.values(allCategories()).includes(name)) return {ok:false,error:"已有同名分類「"+name+"」，請換一個名稱。"};
+  return {ok:true,name};
+}
+function reassignCategory(list, fromId, toId, nowIso){
+  let moved=0;
+  for(const it of list){
+    if(it.category===fromId){
+      it.category=toId;
+      it.mapGroup=(toId==="food"||toId==="travel")?toId:null;
+      it.updatedAt=nowIso;
+      moved++;
+    }
+  }
+  return moved;
+}
+// CUSTOMCAT_END
+async function addCustomCategory(name){
+  const v=validateCustomName(name);
+  if(!v.ok) return v;
+  const cat={id:"custom-"+uid(),name:v.name};
+  settings.customCategories=[...customCategories(),cat];
+  await saveSettings();
+  refreshCategoryControls();
+  renderCustomCategories();
+  return {ok:true,cat};
+}
+async function deleteCustomCategory(id){
+  const cat=customCategories().find(c=>c.id===id);
+  if(!cat) return;
+  const moved=reassignCategory(items,id,"other",new Date().toISOString());
+  for(const it of items){ if(it.category==="other") await dbPut(it); }
+  settings.customCategories=customCategories().filter(c=>c.id!==id);
+  await saveSettings();
+  refreshCategoryControls();
+  render();
+  showStatus("已刪除自訂分類「"+cat.name+"」，"+moved+" 筆收藏移到「其他」。");
+}
+function renderCustomCategories(){
+  const el=$("customCatList"); if(!el) return;
+  const cats=customCategories();
+  el.innerHTML=cats.length ? cats.map(c=>{
+    const n=items.filter(it=>!it.deleted&&it.category===c.id).length;
+    return '<div class="custom-cat-row"><span class="name">'+esc(c.name)+'</span><span class="count">'+n+' 筆</span>'+
+      '<button class="ghost danger-text" data-delcat="'+esc(c.id)+'">刪除</button></div>';
+  }).join("") : '<p class="small">目前沒有自訂分類。</p>';
+  el.querySelectorAll("[data-delcat]").forEach(b=>b.onclick=async()=>{
+    const cat=customCategories().find(c=>c.id===b.dataset.delcat); if(!cat) return;
+    const n=items.filter(it=>it.category===cat.id).length;
+    if(!confirm("刪除自訂分類「"+cat.name+"」嗎？該分類的 "+n+" 筆收藏會移到「其他」。")) return;
+    await deleteCustomCategory(cat.id);
+  });
+}
+function refreshCategoryControls(){
+  const keep={};
+  for(const id of ["mCategory","photoCategory","eCategory","catFilter"]) keep[id]=$(id).value;
+  fillCategorySelect($("mCategory"),true);
+  fillCategorySelect($("photoCategory"),false);
+  fillCategorySelect($("eCategory"),false);
+  fillCategorySelect($("catFilter"),false);
+  $("catFilter").insertAdjacentHTML("afterbegin",'<option value="">全部分類</option>');
+  const has=(el,v)=>[...el.options].some(o=>o.value===v);
+  $("mCategory").value=has($("mCategory"),keep.mCategory)?keep.mCategory:"";
+  $("photoCategory").value=has($("photoCategory"),keep.photoCategory)?keep.photoCategory:"travel";
+  $("eCategory").value=has($("eCategory"),keep.eCategory)?keep.eCategory:"other";
+  $("catFilter").value=has($("catFilter"),keep.catFilter)?keep.catFilter:"";
+}
 
 /* ---------- IndexedDB ---------- */
 function openDb(){
@@ -718,12 +863,13 @@ async function loadSettings(){
     const row = await dbTx("settings","readonly",s=>s.get("classify"));
     if(row && row.mode) settings.mode = row.mode;
     if(row && typeof row.previewProxy==="boolean") settings.previewProxy = row.previewProxy;
+    if(row && Array.isArray(row.customCategories)) settings.customCategories = sanitizeCustomCategories(row.customCategories);
   }catch(e){}
   document.querySelectorAll('input[name="mode"]').forEach(r=>{ r.checked = r.value===settings.mode; });
   $("previewProxyToggle").checked = settings.previewProxy !== false;
 }
 async function saveSettings(){
-  await dbTx("settings","readwrite",s=>s.put({key:"classify",mode:settings.mode,previewProxy:settings.previewProxy!==false}));
+  await dbTx("settings","readwrite",s=>s.put({key:"classify",mode:settings.mode,previewProxy:settings.previewProxy!==false,customCategories:customCategories()}));
 }
 
 /* ---------- fetch title (best effort, never blocks saving) ---------- */
@@ -928,7 +1074,7 @@ function parseExifGps(buffer){
 /* ---------- render ---------- */
 function fillCategorySelect(el, includeAuto){
   el.innerHTML = (includeAuto?'<option value="">自動判斷</option>':"") +
-    Object.entries(CATEGORIES).map(([k,v])=>'<option value="'+k+'">'+v+"</option>").join("");
+    Object.entries(allCategories()).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+"</option>").join("");
 }
 function mapsSearchUrl(item){
   const q = item.lat!=null ? item.lat+","+item.lng : (item.address||item.title);
@@ -949,7 +1095,7 @@ function visibleItems(){
     }
     if(cat && it.category!==cat) return false;
     if(q){
-      const hay = [it.title,it.url,it.description,it.note,it.address,(it.tags||[]).join(" "),CATEGORIES[it.category]||""].join(" ").toLowerCase();
+      const hay = [it.title,it.url,it.description,it.note,it.address,(it.tags||[]).join(" "),categoryName(it.category)].join(" ").toLowerCase();
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -964,7 +1110,7 @@ function render(){
     ? "已刪除共 "+deletedCount+" 筆，目前顯示 "+list.length+" 筆。還原或徹底刪除都在這裡；徹底刪除前請先讓其他裝置合併同步過，否則舊備份會把收藏帶回來。"
     : "共 "+liveCount+" 筆，目前顯示 "+list.length+" 筆。"+(deletedCount?"（已刪除 "+deletedCount+" 筆，在類型篩選選「已刪除」可還原）":"");
   $("list").innerHTML = list.length ? list.map(it=>{
-    const catName = CATEGORIES[it.category]||it.category;
+    const catName = categoryName(it.category);
     const mapBadge = it.mapGroup ? '<span class="badge map">'+(it.mapGroup==="food"?"美食地圖":"旅遊地圖")+"</span>" : "";
     const imgSrc = it.kind==="photo" ? (it.photoData||"") : (it.image||"");
     const img = imgSrc ? '<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(imgSrc)+'">' : "";
@@ -983,13 +1129,18 @@ function render(){
         '<button class="ghost danger-text" data-purge="'+it.id+'">徹底刪除</button>'
       : '<button class="secondary" data-edit="'+it.id+'">編輯</button>'+
         '<button class="ghost danger-text" data-del="'+it.id+'">刪除</button>';
+    const catBadge = it.deleted
+      ? '<span class="badge">'+esc(catName)+"</span>"
+      : '<button class="badge cat-badge" data-catpick="'+it.id+'" aria-label="切換分類，目前是'+esc(catName)+'">'+esc(catName)+
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>';
     return '<article class="card"><h3>'+esc(it.title)+'</h3>'+
-      '<span class="badge">'+esc(catName)+"</span>"+mapBadge+
+      catBadge+mapBadge+
       '<span class="badge">'+({link:"連結",photo:"照片",note:"筆記"}[it.kind]||it.kind)+"</span>"+
       (it.deleted?'<span class="badge">已刪除</span>':"")+
       img+link+desc+note+place+tags+
       '<div class="actions">'+(it.deleted?"":placeBtns)+actionBtns+'</div></article>';
   }).join("") : '<p class="small">目前沒有符合條件的收藏。</p>';
+  document.querySelectorAll("[data-catpick]").forEach(b=>b.onclick=()=>openCatPicker(b.dataset.catpick));
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
     const it = items.find(x=>x.id===b.dataset.del); if(!it) return;
@@ -1015,6 +1166,7 @@ function render(){
     showStatus("已徹底刪除「"+it.title+"」。");
   });
   renderPlaces();
+  renderCustomCategories();
 }
 function renderPlaces(){
   const places = items.filter(it=>!it.deleted && it.mapGroup && (it.address||it.lat!=null));
@@ -1050,6 +1202,7 @@ async function renderMap(coordPlaces){
       const m=L.marker([it.lat,it.lng]).addTo(mapObj).bindPopup("<b>"+esc(it.title)+"</b><br>"+esc(it.address||""));
       mapMarkers.push(m); bounds.push([it.lat,it.lng]);
     }
+    lastMapBounds=bounds;
     if(bounds.length===1) mapObj.setView(bounds[0],15);
     else mapObj.fitBounds(bounds,{padding:[30,30]});
     setTimeout(()=>mapObj.invalidateSize(),100);
@@ -1064,6 +1217,8 @@ function openEdit(id){
   const it = items.find(x=>x.id===id); if(!it) return;
   editingId=id;
   $("eTitle").value=it.title||""; $("eUrl").value=it.url||"";
+  if(![...$("eCategory").options].some(o=>o.value===(it.category||"other")))
+    $("eCategory").insertAdjacentHTML("beforeend",'<option value="'+esc(it.category)+'">'+esc(categoryName(it.category))+"</option>");
   $("eCategory").value=it.category||"other"; $("eMap").value=it.mapGroup||"";
   $("eTags").value=(it.tags||[]).join(", "); $("eAddress").value=it.address||"";
   $("eNote").value=it.note||"";
@@ -1100,7 +1255,7 @@ $("mapCsvBtn").onclick=()=>{
   if(!places.length){ showStatus("目前沒有可匯出的地圖項目。",true); return; }
   const rows=[["名稱","地址","緯度","經度","分類","地圖","連結","備註"].join(",")];
   for(const it of places){
-    rows.push([it.title,it.address||"",it.lat??"",it.lng??"",CATEGORIES[it.category]||it.category,
+    rows.push([it.title,it.address||"",it.lat??"",it.lng??"",categoryName(it.category),
       it.mapGroup==="food"?"美食地圖":"旅遊地圖",it.url||"",it.note||""].map(csvCell).join(","));
   }
   download("地圖清單.csv","\ufeff"+rows.join("\n"),"text/csv;charset=utf-8");
@@ -1114,7 +1269,7 @@ $("exportBtn").onclick=()=>{
 };
 function normalizeItem(raw){
   const it=Object.assign({id:uid(),kind:"link",url:"",title:"（未命名）",description:"",image:"",note:"",tags:[],address:"",lat:null,lng:null,category:"other",mapGroup:null,createdAt:new Date().toISOString()},raw);
-  if(!CATEGORIES[it.category]) it.category="other";
+  if(!CATEGORIES[it.category] && !(typeof it.category==="string" && it.category.startsWith("custom-"))) it.category="other";
   if(!it.updatedAt) it.updatedAt=it.createdAt;
   return it;
 }
@@ -1133,12 +1288,14 @@ $("importInput").onchange=async e=>{
     items=[];
     for(const it of list){ await dbPut(it); items.push(it); }
     items.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-    if(data.settings && (data.settings.mode || typeof data.settings.previewProxy==="boolean")){
+    if(data.settings && (data.settings.mode || typeof data.settings.previewProxy==="boolean" || Array.isArray(data.settings.customCategories))){
       if(data.settings.mode) settings.mode=data.settings.mode;
       if(typeof data.settings.previewProxy==="boolean") settings.previewProxy=data.settings.previewProxy;
+      if(Array.isArray(data.settings.customCategories)) settings.customCategories=sanitizeCustomCategories(data.settings.customCategories);
       await saveSettings();
       document.querySelectorAll('input[name="mode"]').forEach(r=>{r.checked=r.value===settings.mode;});
       $("previewProxyToggle").checked = settings.previewProxy !== false;
+      refreshCategoryControls();
     }
     render();
     showStatus("已匯入備份，共 "+items.length+" 筆。");
@@ -1182,7 +1339,7 @@ $("addPasteBtn").onclick=async()=>{
   if(!saved.length){ showStatus("請先貼上連結或文字。",true); return; }
   $("pasteBox").value="";
   render();
-  showStatus("已儲存 "+saved.length+" 筆："+saved.map(s=>"「"+s.title+"」→ "+(CATEGORIES[s.category]||s.category)).join("；"));
+  showStatus("已儲存 "+saved.length+" 筆："+saved.map(s=>"「"+s.title+"」→ "+(categoryName(s.category))).join("；"));
 };
 $("clipboardBtn").onclick=async()=>{
   try{
@@ -1190,7 +1347,7 @@ $("clipboardBtn").onclick=async()=>{
     if(!text || !extractFirstUrl(text)){ showStatus("剪貼簿裡沒有讀到連結，請長按上方欄位手動貼上。",true); return; }
     const saved=await addFromText(text);
     render();
-    showStatus("已從剪貼簿儲存 "+saved.length+" 筆："+saved.map(s=>"「"+s.title+"」→ "+(CATEGORIES[s.category]||s.category)).join("；"));
+    showStatus("已從剪貼簿儲存 "+saved.length+" 筆："+saved.map(s=>"「"+s.title+"」→ "+(categoryName(s.category))).join("；"));
   }catch(e){
     showStatus("這個瀏覽器不允許讀取剪貼簿，請長按上方欄位手動貼上再按「整理並儲存」。",true);
   }
@@ -1207,7 +1364,7 @@ $("manualSaveBtn").onclick=async()=>{
   ["mUrl","mTitle","mTags","mAddress","mNote"].forEach(id=>$(id).value="");
   $("mCategory").value="";
   render();
-  showStatus("已儲存「"+item.title+"」→ "+(CATEGORIES[item.category]||item.category));
+  showStatus("已儲存「"+item.title+"」→ "+(categoryName(item.category)));
 };
 $("photoInput").onchange=async e=>{
   const files=[...e.target.files]; if(!files.length) return;
@@ -1228,7 +1385,7 @@ $("photoInput").onchange=async e=>{
   }
   e.target.value="";
   render();
-  showStatus("已儲存 "+saved+" 張照片（分類："+(CATEGORIES[cat]||cat)+"）。");
+  showStatus("已儲存 "+saved+" 張照片（分類："+(categoryName(cat))+"）。");
 };
 document.querySelectorAll('input[name="mode"]').forEach(r=>{
   r.onchange=async()=>{
@@ -1267,6 +1424,86 @@ $("reclassifyBtn").onclick=async()=>{
   $(id).addEventListener("change",render);
 });
 
+/* ---------- tabs ---------- */
+function switchTab(tab){
+  if(!["collection","map","settings"].includes(tab)) tab="collection";
+  activeTab=tab;
+  for(const t of ["collection","map","settings"]) $("panel-"+t).hidden = t!==tab;
+  document.querySelectorAll(".tab-btn").forEach(b=>{
+    const on=b.dataset.tab===tab;
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-selected",on?"true":"false");
+  });
+  try{ localStorage.setItem("link-classifier-tab",tab); }catch(e){}
+  window.scrollTo(0,0);
+  updateToTop();
+  if(tab==="map"){
+    renderPlaces();
+    setTimeout(()=>{
+      if(mapObj){
+        mapObj.invalidateSize();
+        if(lastMapBounds.length===1) mapObj.setView(lastMapBounds[0],15);
+        else if(lastMapBounds.length>1) mapObj.fitBounds(lastMapBounds,{padding:[30,30]});
+      }
+    },180);
+  }
+}
+document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function updateToTop(){
+  $("toTop").classList.toggle("show", activeTab==="collection" && window.scrollY>600);
+}
+window.addEventListener("scroll",updateToTop,{passive:true});
+$("toTop").onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+
+/* ---------- quick category switch ---------- */
+function openCatPicker(id){
+  const it=items.find(x=>x.id===id); if(!it||it.deleted) return;
+  pickerItemId=id;
+  $("catPickerError").style.display="none";
+  $("catPickerNew").classList.add("hidden");
+  $("catPickerNewName").value="";
+  $("catPickerList").innerHTML=
+    Object.entries(allCategories()).map(([k,v])=>
+      '<button class="picker-row" data-pickcat="'+esc(k)+'"><span>'+esc(v)+'</span>'+
+      (it.category===k?'<span class="check">✓</span>':"")+"</button>").join("")+
+    '<button class="picker-row add-new" id="catPickerNewBtn">＋ 新增分類</button>';
+  $("catPickerList").querySelectorAll("[data-pickcat]").forEach(b=>b.onclick=()=>applyPickedCategory(b.dataset.pickcat));
+  $("catPickerNewBtn").onclick=()=>{
+    $("catPickerNew").classList.remove("hidden");
+    $("catPickerNewName").focus();
+  };
+  $("catPicker").showModal();
+}
+async function applyPickedCategory(catId){
+  const it=items.find(x=>x.id===pickerItemId); if(!it) return;
+  it.category=catId;
+  it.mapGroup=catId==="food"?"food":catId==="travel"?"travel":null;
+  it.updatedAt=new Date().toISOString();
+  await dbPut(it);
+  $("catPicker").close();
+  render();
+  showStatus("已把「"+it.title+"」移到「"+categoryName(catId)+"」分類。");
+}
+$("catPickerCancelBtn").onclick=()=>$("catPicker").close();
+$("catPickerAddBtn").onclick=async()=>{
+  const res=await addCustomCategory($("catPickerNewName").value);
+  if(!res.ok){
+    const err=$("catPickerError");
+    err.textContent=res.error;
+    err.style.display="block";
+    return;
+  }
+  await applyPickedCategory(res.cat.id);
+};
+$("addCatBtn").onclick=async()=>{
+  const res=await addCustomCategory($("newCatName").value);
+  if(!res.ok){ showStatus(res.error,true); return; }
+  $("newCatName").value="";
+  showStatus("已新增自訂分類「"+res.cat.name+"」。點收藏卡片上的分類標籤就能把收藏移到這個分類。");
+};
+$("newCatName").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("addCatBtn").click(); } });
+$("catPickerNewName").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("catPickerAddBtn").click(); } });
+
 /* ---------- init + share intake ---------- */
 async function init(){
   fillCategorySelect($("mCategory"),true);
@@ -1277,21 +1514,28 @@ async function init(){
   $("catFilter").value="";
   $("photoCategory").value="travel";
   await loadSettings();
+  refreshCategoryControls();
+  $("photoCategory").value="travel";
   items=await dbGetAll();
   items.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
   render();
 
   const shared=parseShareParams(location.search);
+  let startTab="collection";
+  if(!shared.hasShare){
+    try{ startTab=localStorage.getItem("link-classifier-tab")||"collection"; }catch(e){}
+  }
+  switchTab(startTab);
   if(shared.hasShare){
     try{
       if(shared.url){
         const existing=items.find(it=>it.url===shared.url && !it.deleted);
         if(existing){
-          showStatus("這個連結已經收藏過了：「"+existing.title+"」→ "+(CATEGORIES[existing.category]||existing.category));
+          showStatus("這個連結已經收藏過了：「"+existing.title+"」→ "+(categoryName(existing.category)));
         }else{
           const item=await createLinkItem({url:shared.url,title:shared.title,note:shared.note});
           render();
-          showStatus("已收到分享的連結，自動整理完成：「"+item.title+"」→ "+(CATEGORIES[item.category]||item.category)+
+          showStatus("已收到分享的連結，自動整理完成：「"+item.title+"」→ "+(categoryName(item.category))+
             (item.mapGroup?"（"+(item.mapGroup==="food"?"美食地圖":"旅遊地圖")+"）":"")+
             (item.title===fallbackTitle(item.url)?"（仍抓不到標題，可按卡片的「編輯」手動補上）":""));
         }
@@ -1299,7 +1543,7 @@ async function init(){
         const text=(shared.title+" "+shared.text).trim();
         const item=await createLinkItem({url:"",title:shared.title||text.split("\n")[0].slice(0,80),note:shared.text});
         render();
-        showStatus("分享內容沒有連結，已存成筆記：「"+item.title+"」→ "+(CATEGORIES[item.category]||item.category));
+        showStatus("分享內容沒有連結，已存成筆記：「"+item.title+"」→ "+(categoryName(item.category)));
       }
     }catch(e){
       showStatus("分享內容存入失敗："+e.message,true);
@@ -1313,5 +1557,28 @@ async function init(){
 }
 init().catch(e=>showStatus("初始化失敗："+e.message,true));
 </script>
+
+<nav id="tabBar" aria-label="主要分頁"><div class="tabbar-inner">
+<button class="tab-btn active" data-tab="collection" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a.5.5 0 0 1 .5.5v16.5L12 16l-6.5 4.5V4a.5.5 0 0 1 .5-.5z"/></svg>收藏</button>
+<button class="tab-btn" data-tab="map" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg>地圖</button>
+<button class="tab-btn" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>設定</button>
+</div></nav>
+<button id="toTop" aria-label="回到頂部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+
+<dialog id="catPicker">
+<h2>選擇分類</h2>
+<p class="picker-error" id="catPickerError" role="alert"></p>
+<div class="picker-list" id="catPickerList"></div>
+<div id="catPickerNew" class="hidden">
+<label for="catPickerNewName">新分類名稱</label>
+<div class="row">
+<input id="catPickerNewName" placeholder="例如：待看清單">
+<button id="catPickerAddBtn" class="shrink">新增並套用</button>
+</div>
+</div>
+<div class="row" style="margin-top:11px">
+<button id="catPickerCancelBtn" class="ghost shrink">取消</button>
+</div>
+</dialog>
 </body>
 </html>
