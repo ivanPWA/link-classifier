@@ -410,6 +410,8 @@ a{color:var(--link);overflow-wrap:anywhere}
 .place:first-of-type{border-top:0}
 .place.clickable{cursor:pointer}
 .place.selected{background:var(--fill);box-shadow:inset 0 0 0 1px var(--separator)}
+.place-thumb{width:100%;height:140px;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px;background:var(--fill)}
+.map-popup .popup-img{width:100%;height:130px;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;background:var(--fill)}
 .place:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .place .actions{padding-top:10px}
 .cat-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
@@ -663,6 +665,8 @@ button.badge.cat-badge svg{width:13px;height:13px;flex:0 0 auto}
 <details class="changelog">
 <summary>更新紀錄</summary>
 <div class="changelog-list">
+<article><h3>2.0.2</h3><p>地圖分頁也顯示預覽圖：標記預覽框和地點清單都加上圖片（抓到的預覽圖或座標產生的地圖圖）。</p></article>
+<article><h3>2.0.1</h3><p>Google 地圖連結補預覽：從連結抓地點名稱當標題，有座標時自動產生地圖預覽圖（OpenStreetMap 靜態地圖），已存的舊地圖連結也會顯示。</p></article>
 <article><h3>2.0.0</h3><p>批次操作與備份提醒：收藏可進入批次選取模式，勾選多筆一次改分類、加標籤、標記已讀／未讀、星號、刪除（已刪除區可批次還原／徹底刪除），支援全選目前篩選結果；備份區顯示上次匯出時間與筆數，太久沒備份或新增太多會提醒（設定分頁有紅點）；新增儲存用量顯示（連結／照片／已刪除筆數、照片大小、瀏覽器配額）。</p></article>
 <article><h3>1.9.0</h3><p>瀏覽檢視強化：收藏可切換卡片／清單檢視（清單一列一筆，找東西更快），可依分類、縣市或月份分組；星號置頂（星號永遠排前面，可只看星號）；未讀標記（新存入預設未讀，開啟連結或按「標記已讀」後消失，可只看未讀）。舊收藏視為已讀，不會全部變未讀。</p></article>
 <article><h3>1.8.0</h3><p>搜尋與標籤強化：收藏可依標籤篩選（依使用次數排序）；搜尋支援多關鍵字（空格分隔，全部符合才顯示），範圍含標題、說明、備註、網址、地址、縣市、分類與標籤；新增排序（最新／最舊／依標題）與最近搜尋紀錄；無結果時可一鍵清除篩選。</p></article>
@@ -874,7 +878,7 @@ function parseShareParams(search){
 }
 // CLASSIFY_END
 
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.0.2";
 const $ = id => document.getElementById(id);
 $("appVersion").textContent = APP_VERSION;
 
@@ -1233,6 +1237,26 @@ async function fetchMicrolink(url){
     return parseMicrolink(await res.json());
   }catch(e){ return {}; }
 }
+function mapsPlaceName(url){
+  try{
+    const u=new URL(url);
+    const m=u.pathname.match(/\/maps\/place\/([^/]+)/);
+    if(m) return decodeURIComponent(m[1]).replace(/\+/g," ").trim();
+    const q=u.searchParams.get("q")||u.searchParams.get("query")||"";
+    if(q && !/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(q.trim())) return q.trim();
+  }catch(e){}
+  return "";
+}
+function staticMapUrl(lat,lng){
+  return "https://staticmap.openstreetmap.de/staticmap.php?center="+lat+","+lng+
+    "&zoom=15&size=640x320&markers="+lat+","+lng+",red-pushpin";
+}
+function previewImage(it){
+  if(it.kind==="photo") return it.photoData||"";
+  if(it.image) return it.image;
+  if(it.lat!=null && it.lng!=null) return staticMapUrl(it.lat,it.lng);
+  return "";
+}
 function fallbackTitle(url){
   try{
     const host=new URL(url).hostname.replace(/^www\./,"");
@@ -1273,17 +1297,19 @@ async function createLinkItem({url,title,note,description,address,category,tags}
       if(!meta.image && proxy.image) meta.image = proxy.image;
     }
   }
-  const finalTitle = (title||meta.title||"").trim() || (url?fallbackTitle(url):"（未命名筆記）");
+  const realTitle = (title||meta.title||"").trim() || (url?mapsPlaceName(url):"");
+  const finalTitle = realTitle || (url?fallbackTitle(url):"（未命名筆記）");
   const finalDesc = (description||meta.description||"").trim();
   const finalAddress = (address||meta.address||"").trim();
   const yt = url?youtubeId(url):"";
   const image = meta.image || (yt?"https://i.ytimg.com/vi/"+yt+"/hqdefault.jpg":"");
   // classify with the real title only; fallback display titles (e.g. "YouTube 影片")
   // contain keywords that would override domain rules
-  const base = {title:(title||meta.title||"").trim(),url,description:finalDesc,note:(note||"").trim(),address:finalAddress};
+  const base = {title:realTitle,url,description:finalDesc,note:(note||"").trim(),address:finalAddress};
   const cls = classifyItem(base, settings.mode);
+  const finalImage = image || (cls.lat!=null && cls.lng!=null ? staticMapUrl(cls.lat,cls.lng) : "");
   const item = {
-    id:uid(), kind:url?"link":"note", url, title:finalTitle, description:finalDesc, image,
+    id:uid(), kind:url?"link":"note", url, title:finalTitle, description:finalDesc, image:finalImage,
     note:base.note, tags:tags||[], address:cls.address, lat:cls.lat, lng:cls.lng,
     category:category||cls.category, mapGroup:category?(cls.mapGroup):cls.mapGroup,
     starred:false, read:false,
@@ -1556,7 +1582,7 @@ function cardHtml(it){
   const mapBadge = it.mapGroup ? '<span class="badge map">'+(it.mapGroup==="food"?"美食地圖":"旅遊地圖")+"</span>" : "";
   const region = itemRegion(it);
   const regionBadge = region ? '<span class="badge">'+esc(region)+"</span>" : "";
-  const imgSrc = it.kind==="photo" ? (it.photoData||"") : (it.image||"");
+  const imgSrc = previewImage(it);
   const img = imgSrc ? '<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(imgSrc)+'">' : "";
   const link = it.url ? (/^https?:\/\//i.test(it.url)
     ? '<div class="meta"><a href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer" data-openlink="'+it.id+'">'+esc(it.url)+"</a></div>"
@@ -1586,7 +1612,7 @@ function fmtDate(it){
   return m ? m[1]+"/"+Number(m[2])+"/"+Number(m[3]) : "";
 }
 function listRowHtml(it){
-  const imgSrc = it.kind==="photo" ? (it.photoData||"") : (it.image||"");
+  const imgSrc = previewImage(it);
   const thumb = imgSrc ? '<img class="thumb" alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(imgSrc)+'">' : "";
   const region = itemRegion(it);
   const metaBits = [fmtDate(it), it.address||"", (it.tags&&it.tags.length)?"標籤："+it.tags.join("、"):""].filter(Boolean).join("・");
@@ -1983,7 +2009,10 @@ function placeDescriptionSnippet(it){
 }
 function mapPopupHtml(it){
   const desc = placeDescriptionSnippet(it);
-  return '<div class="map-popup"><b>'+esc(it.title)+'</b>'+
+  const img = previewImage(it);
+  return '<div class="map-popup">'+
+    (img?'<img class="popup-img" alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(img)+'">':"")+
+    '<b>'+esc(it.title)+'</b>'+
     '<div class="popup-cat" style="color:'+mapCategoryColor(it.category||"other")+'">'+esc(categoryName(it.category))+(itemRegion(it)?"・"+esc(itemRegion(it)):"")+'</div>'+
     (it.address?'<div>'+esc(it.address)+'</div>':"")+
     (desc?'<div class="popup-desc">'+esc(desc)+'</div>':"")+
@@ -2028,8 +2057,10 @@ function renderPlaces(){
     $("placeList").innerHTML = places.map(it=>{
       const coords = hasCoords(it);
       const desc = placeDescriptionSnippet(it);
+      const thumb = previewImage(it);
       return '<div class="place'+(coords?" clickable":"")+(it.id===selectedPlaceId?" selected":"")+'" data-place="'+esc(it.id)+'"'+
         (coords?' tabindex="0" role="button" aria-label="在地圖預覽 '+esc(it.title)+'"':"")+'>'+
+        (thumb?'<img class="place-thumb" alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(thumb)+'">':"")+
         '<b>'+esc(it.title)+'</b> '+
         '<span class="badge"><span class="cat-dot" style="background:'+mapCategoryColor(it.category||"other")+'"></span>'+esc(categoryName(it.category))+'</span>'+
         (it.mapGroup?'<span class="badge map">'+(it.mapGroup==="food"?"美食地圖":"旅遊地圖")+'</span>':"")+
