@@ -47,7 +47,7 @@
    - `index.html`
    - `manifest.webmanifest`
    - `sw.js`
-   - `icon-192.png`、`icon-512.png`、`icon-maskable-512.png`
+   - `icon-192-v2.png`、`icon-512-v2.png`、`icon-maskable-512-v2.png`
    - `README.md`、`CHANGELOG.md`（可上傳可不上傳，不影響運作）
 2. 確認用 `https://` 開得起來，例如 `https://你的網域/link-classifier/index.html`。
    - `manifest.webmanifest` 最好以 `application/manifest+json` 或 `application/json` 提供；多數主機預設可運作。

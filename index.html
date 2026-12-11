@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#F2F2F7">
 <title>超連結分類</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192-v2.png">
+<link rel="apple-touch-icon" href="icon-192-v2.png">
 <style>
 :root{
   color-scheme:light;
@@ -554,6 +554,8 @@ button.badge.cat-badge svg{width:13px;height:13px;flex:0 0 auto}
 <details class="changelog">
 <summary>更新紀錄</summary>
 <div class="changelog-list">
+<article><h3>1.5.5</h3><p>圖示檔案改名強制更新（避免瀏覽器快取舊墨綠圖示）；修正抓不到標題時 YouTube／TikTok 連結被顯示名稱誤導分類的問題。</p></article>
+<article><h3>1.5.4</h3><p>修正 Google 地圖連結被分到「科技」的問題，現在會正確分到旅遊並上地圖（獨立驗證時發現）。</p></article>
 <article><h3>1.5.3</h3><p>修正底部三分頁按鈕點了沒反應的問題（分頁列位置放錯，導致按鈕沒有綁上功能），連帶修復安裝提示、回到頂部按鈕與分類快速切換。</p></article>
 <article><h3>1.5.2</h3><p>設定分頁新增「安裝 App」區：顯示安裝狀態，可按按鈕安裝到主畫面；瀏覽器沒提供安裝提示時會說明改用 Chrome 選單安裝。</p></article>
 <article><h3>1.5.1</h3><p>換新圖示：系統藍漸層底、白鏈結圖案，取代原本的墨綠色圖示。</p></article>
@@ -662,10 +664,15 @@ function hostMatches(host, rule){
 function domainDefault(url){
   const host = hostOf(url);
   const lower = String(url||"").toLowerCase();
+  // path rules first (e.g. google.com/maps must win over google.com)
   for(const [cat, rules] of DOMAIN_RULES){
     for(const r of rules){
-      if(r.includes("/")){ if(lower.includes(r)) return cat; }
-      else if(host && hostMatches(host,r)) return cat;
+      if(r.includes("/") && lower.includes(r)) return cat;
+    }
+  }
+  for(const [cat, rules] of DOMAIN_RULES){
+    for(const r of rules){
+      if(!r.includes("/") && host && hostMatches(host,r)) return cat;
     }
   }
   return null;
@@ -750,7 +757,7 @@ function parseShareParams(search){
 }
 // CLASSIFY_END
 
-const APP_VERSION = "1.5.3";
+const APP_VERSION = "1.5.5";
 const $ = id => document.getElementById(id);
 $("appVersion").textContent = APP_VERSION;
 
@@ -1084,7 +1091,9 @@ async function createLinkItem({url,title,note,description,address,category,tags}
   const finalAddress = (address||meta.address||"").trim();
   const yt = url?youtubeId(url):"";
   const image = meta.image || (yt?"https://i.ytimg.com/vi/"+yt+"/hqdefault.jpg":"");
-  const base = {title:finalTitle,url,description:finalDesc,note:(note||"").trim(),address:finalAddress};
+  // classify with the real title only; fallback display titles (e.g. "YouTube 影片")
+  // contain keywords that would override domain rules
+  const base = {title:(title||meta.title||"").trim(),url,description:finalDesc,note:(note||"").trim(),address:finalAddress};
   const cls = classifyItem(base, settings.mode);
   const item = {
     id:uid(), kind:url?"link":"note", url, title:finalTitle, description:finalDesc, image,
@@ -1492,7 +1501,7 @@ $("reclassifyBtn").onclick=async()=>{
   let changed=0;
   for(const it of items){
     if(it.kind==="photo"||it.deleted) continue;
-    const cls=classifyItem(it,settings.mode);
+    const cls=classifyItem({...it,title:(it.url&&it.title===fallbackTitle(it.url))?"":it.title},settings.mode);
     let touched=false;
     if(cls.category!==it.category||cls.mapGroup!==it.mapGroup){ changed++; touched=true; }
     it.category=cls.category; it.mapGroup=cls.mapGroup;
