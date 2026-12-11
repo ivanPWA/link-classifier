@@ -534,6 +534,15 @@ button.badge.cat-badge svg{width:13px;height:13px;flex:0 0 auto}
 </section>
 
 <section>
+<h2>安裝 App</h2>
+<p class="small" id="installStatus">正在檢查安裝狀態…</p>
+<div class="row">
+<button id="installBtn" class="primary" disabled>安裝到主畫面</button>
+</div>
+<p class="small">安裝後會出現在手機的分享清單裡，可以從 FB、IG 直接分享進來自動歸類。如果按鈕不能按，請用 Chrome 右上角 ⋮ 選單裡的「安裝應用程式」；如果選單裡也沒有，可能是已經安裝過了（看主畫面或應用程式清單），或不是用 Chrome 開啟。</p>
+</section>
+
+<section>
 <h2>備份</h2>
 <p class="small">資料只存在這台裝置的瀏覽器（IndexedDB），不會同步到 Muse 空間，也沒有帳號。換手機或清除瀏覽器資料前，請先匯出備份。手機和電腦之間同步：把備份檔放到兩邊都看得到的資料夾（例如 Google Drive），在另一台用「合併匯入」，兩邊各自新增的收藏會合在一起，同一筆以較新的修改為準，刪除也會跟著同步（刪除先標記為「已刪除」，可在類型篩選還原）。</p>
 <div class="row">
@@ -545,6 +554,8 @@ button.badge.cat-badge svg{width:13px;height:13px;flex:0 0 auto}
 <details class="changelog">
 <summary>更新紀錄</summary>
 <div class="changelog-list">
+<article><h3>1.5.3</h3><p>修正底部三分頁按鈕點了沒反應的問題（分頁列位置放錯，導致按鈕沒有綁上功能），連帶修復安裝提示、回到頂部按鈕與分類快速切換。</p></article>
+<article><h3>1.5.2</h3><p>設定分頁新增「安裝 App」區：顯示安裝狀態，可按按鈕安裝到主畫面；瀏覽器沒提供安裝提示時會說明改用 Chrome 選單安裝。</p></article>
 <article><h3>1.5.1</h3><p>換新圖示：系統藍漸層底、白鏈結圖案，取代原本的墨綠色圖示。</p></article>
 <article><h3>1.5.0</h3><p>底部三分頁（收藏／地圖／設定），設定不再佔首屏；可新增自訂分類；點卡片分類標籤快速切換分類；搜尋與篩選列固定在頂部，收藏多也不用滑很久。</p></article>
 <article><h3>1.4.0</h3><p>介面參照 Apple 設計規範改版（配色、字體、卡片與按鈕）；第三方預覽服務（Microlink）補標題／說明／預覽圖，可在設定關閉。</p></article>
@@ -573,6 +584,29 @@ button.badge.cat-badge svg{width:13px;height:13px;flex:0 0 auto}
 <div class="row" style="margin-top:11px">
 <button id="editSaveBtn">儲存</button>
 <button id="editCancelBtn" class="ghost shrink">取消</button>
+</div>
+</dialog>
+
+<nav id="tabBar" aria-label="主要分頁"><div class="tabbar-inner">
+<button class="tab-btn active" data-tab="collection" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a.5.5 0 0 1 .5.5v16.5L12 16l-6.5 4.5V4a.5.5 0 0 1 .5-.5z"/></svg>收藏</button>
+<button class="tab-btn" data-tab="map" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg>地圖</button>
+<button class="tab-btn" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>設定</button>
+</div></nav>
+<button id="toTop" aria-label="回到頂部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+
+<dialog id="catPicker">
+<h2>選擇分類</h2>
+<p class="picker-error" id="catPickerError" role="alert"></p>
+<div class="picker-list" id="catPickerList"></div>
+<div id="catPickerNew" class="hidden">
+<label for="catPickerNewName">新分類名稱</label>
+<div class="row">
+<input id="catPickerNewName" placeholder="例如：待看清單">
+<button id="catPickerAddBtn" class="shrink">新增並套用</button>
+</div>
+</div>
+<div class="row" style="margin-top:11px">
+<button id="catPickerCancelBtn" class="ghost shrink">取消</button>
 </div>
 </dialog>
 
@@ -716,9 +750,60 @@ function parseShareParams(search){
 }
 // CLASSIFY_END
 
-const APP_VERSION = "1.5.1";
+const APP_VERSION = "1.5.3";
 const $ = id => document.getElementById(id);
 $("appVersion").textContent = APP_VERSION;
+
+/* ---------- install prompt ---------- */
+let deferredInstallPrompt = null;
+function isStandalone(){
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+function refreshInstallUI(){
+  const btn = $("installBtn"), st = $("installStatus");
+  if(!btn || !st) return;
+  if(isStandalone()){
+    btn.disabled = true;
+    btn.textContent = "已安裝";
+    st.textContent = "你正在以 App 模式使用，不需要再安裝。";
+  }else if(deferredInstallPrompt){
+    btn.disabled = false;
+    btn.textContent = "安裝到主畫面";
+    st.textContent = "可以安裝：按下方按鈕，或用 Chrome ⋮ 選單的「安裝應用程式」。";
+  }else{
+    btn.disabled = true;
+    btn.textContent = "安裝到主畫面";
+    st.textContent = "瀏覽器目前沒有提供安裝提示。請確認是用 Chrome 開啟本頁，並從 Chrome ⋮ 選單找「安裝應用程式」；若找不到，可能是已經安裝過了。";
+  }
+}
+window.addEventListener("beforeinstallprompt", e=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  refreshInstallUI();
+});
+window.addEventListener("appinstalled", ()=>{
+  deferredInstallPrompt = null;
+  refreshInstallUI();
+  showStatus("安裝完成，之後可以從主畫面開啟，也會出現在分享清單裡。");
+});
+$("installBtn").addEventListener("click", async ()=>{
+  if(!deferredInstallPrompt){ refreshInstallUI(); return; }
+  const promptEvent = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  try{
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if(choice && choice.outcome === "accepted"){
+      showStatus("正在安裝，裝好後會出現在主畫面和分享清單裡。");
+    }else{
+      showStatus("已取消安裝。想安裝時可用 Chrome ⋮ 選單的「安裝應用程式」。");
+    }
+  }catch(e){
+    showStatus("安裝提示無法開啟，請改用 Chrome ⋮ 選單的「安裝應用程式」。", true);
+  }
+  refreshInstallUI();
+});
+refreshInstallUI();
 let items = [];
 let settings = {mode:"topic", previewProxy:true, customCategories:[]};
 let editingId = null;
@@ -1557,28 +1642,5 @@ async function init(){
 }
 init().catch(e=>showStatus("初始化失敗："+e.message,true));
 </script>
-
-<nav id="tabBar" aria-label="主要分頁"><div class="tabbar-inner">
-<button class="tab-btn active" data-tab="collection" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a.5.5 0 0 1 .5.5v16.5L12 16l-6.5 4.5V4a.5.5 0 0 1 .5-.5z"/></svg>收藏</button>
-<button class="tab-btn" data-tab="map" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></svg>地圖</button>
-<button class="tab-btn" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>設定</button>
-</div></nav>
-<button id="toTop" aria-label="回到頂部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
-
-<dialog id="catPicker">
-<h2>選擇分類</h2>
-<p class="picker-error" id="catPickerError" role="alert"></p>
-<div class="picker-list" id="catPickerList"></div>
-<div id="catPickerNew" class="hidden">
-<label for="catPickerNewName">新分類名稱</label>
-<div class="row">
-<input id="catPickerNewName" placeholder="例如：待看清單">
-<button id="catPickerAddBtn" class="shrink">新增並套用</button>
-</div>
-</div>
-<div class="row" style="margin-top:11px">
-<button id="catPickerCancelBtn" class="ghost shrink">取消</button>
-</div>
-</dialog>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // 超連結分類 service worker：只快取 App 外殼，不快取使用者資料。
 // 更新檔案後請把 CACHE_VERSION 往上加，舊快取會在啟用時清掉。
-const CACHE_VERSION = "v9";
+const CACHE_VERSION = "v11";
 const CACHE_NAME = "link-classifier-" + CACHE_VERSION;
 const APP_SHELL = [
   "./",
